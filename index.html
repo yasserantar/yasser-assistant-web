@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10242f">
+<meta name="description" content="مساعد ياسر لفتح التطبيقات والخرائط وتجهيز الاتصال من الشاشة الرئيسية.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>مساعد ياسر</title>
+<script defer src="./core.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main>
+<header class="hero"><img src="./icon-192.png" alt="" width="54" height="54"><div><p>مساعد ياسر</p><h1>أساعدك في إيه؟</h1></div></header>
+<form id="command-form">
+<label for="command">اكتب طلبك أو استخدم ميكروفون الكيبورد</label>
+<input id="command" type="text" maxlength="160" placeholder="افتحلي واتساب" autocomplete="off" enterkeyhint="go">
+<button class="primary" type="submit">راجع الطلب</button>
+</form>
+<section id="review" aria-label="مراجعة الطلب" hidden>
+<p id="destination" dir="auto"></p>
+<div class="actions"><a class="primary" id="execute" rel="noopener noreferrer">متابعة</a><button type="button" id="cancel">إلغاء</button></div>
+</section>
+<p id="status" role="status"></p>
+<section aria-labelledby="examples">
+<h2 id="examples">جرّب أمر من دول</h2>
+<div class="examples"><button data-command="افتحلي واتساب">افتح واتساب</button><button data-command="وين أقرب صيدلية">ابحث في الخرائط</button><button data-command="افتح حساب @example على سناب">افتح حساب سناب</button></div>
+</section>
+<details id="install"><summary>أضف المساعد للشاشة الرئيسية</summary>
+<p>على الآيفون افتح الصفحة في Safari، واضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية». فعّل «فتح كتطبيق ويب» لو ظهر، واضغط إضافة.</p>
+<p>على أندرويد افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» حسب المتصفح.</p></details>
+<details><summary>إيه المتاح في نسخة الويب؟</summary>
+<p>تفتح روابط التطبيقات والخرائط، وتسلّم الرقم الصريح لتطبيق الاتصال. إدارة جهات الاتصال وقراءة الشاشة والتحكم داخل التطبيقات غير متاحة من الموقع. الإملاء من لوحة المفاتيح حسب إعدادات جهازك.</p></details>
+</main>
+</body>
+</html>
