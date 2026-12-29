@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;family=Cairo:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="./style.css">
 <title>مساعد ياسر</title>
+<script>try{var d=document.documentElement;if(localStorage.getItem("ya-theme-choice")==="light")d.dataset.theme="light";var s=localStorage.getItem("ya-style");if(/^(aurora|up2u|solid)$/.test(s))d.dataset.style=s;}catch(e){}</script>
 <script defer src="./core.js"></script>
 <script defer src="./app.js"></script>
 </head>
@@ -21,7 +22,8 @@
 <div class="preferences"><button type="button" id="theme" aria-label="تبديل المظهر">فاتح</button><button type="button" id="language" lang="en" aria-label="English">EN</button></div>
 </nav>
 <main>
-<header class="hero"><div><p data-en="Yasser Assistant">مساعد ياسر</p><h1 data-en="How can I help?">أساعدك في إيه؟</h1></div><img src="./icon-192.png" alt="" width="80" height="80"></header>
+<div class="styles" id="styles" role="group" aria-label="شكل المساعد"><button type="button" data-style="glass" style="--sw:#D9F24A" data-en="Glass">زجاجي</button><button type="button" data-style="aurora" style="--sw:#7A8CFF" data-en="Aurora">شفق</button><button type="button" data-style="up2u" style="--sw:#FD5F36" data-en="Up2U">Up2U</button><button type="button" data-style="solid" style="--sw:#8A8A8A" data-en="Solid">سادة</button></div>
+<header class="hero"><div><p data-en="Yasser Assistant">مساعد ياسر</p><h1 data-en="How can I help?">أساعدك في إيه؟</h1></div><button type="button" class="mascot" id="mascot" data-state="idle" aria-label="اتكلم مع المساعد" translate="no"><span class="m-halo"></span><span class="m-body"><img src="./mascot.webp" alt="" width="1473" height="2000" draggable="false"><i class="m-lid l"></i><i class="m-lid r"></i><i class="m-mouth"></i></span><span class="m-floor"></span></button></header>
 <form id="command-form">
 <label for="command" data-en="Type a request or use your keyboard microphone">اكتب طلبك أو استخدم ميكروفون الكيبورد</label>
 <input id="command" type="text" maxlength="160" placeholder="افتحلي واتساب" autocomplete="off" enterkeyhint="go">
@@ -56,8 +58,11 @@
 <p data-en="On Android, open the browser menu and choose Install app or Add to Home Screen.">على أندرويد افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» حسب المتصفح.</p></details>
 <details><summary data-en="What can the web app do?">إيه المتاح في نسخة الويب؟</summary>
 <p data-en="Open app links and maps, and pass a phone number to your dialer after confirmation. Contact management and in-app controls require supported system actions. You can use your keyboard microphone if browser dictation is unavailable.">تفتح روابط التطبيقات والخرائط، وتسلّم الرقم لتطبيق الاتصال بعد التأكيد. إدارة جهات الاتصال والتحكم داخل التطبيقات محتاجين إجراءات يدعمها النظام. لو الميكروفون داخل الموقع مش متاح استخدم ميكروفون الكيبورد.</p></details>
-<details><summary data-en="Launch from Siri and Shortcuts">تشغيل من Siri والاختصارات</summary>
-<p data-en="In Shortcuts, create a shortcut named Yasser Assistant. Add Open URLs and paste this page’s address. Then ask Siri to run Yasser Assistant.">في تطبيق «الاختصارات» اعمل اختصار باسم «مساعد ياسر»، وضيف إجراء «فتح عناوين URL» وحط رابط الصفحة. بعدها اطلب من Siri تشغيل «مساعد ياسر».</p>
+<details id="siri"><summary data-en="Launch from Siri and Shortcuts">تشغيل من Siri والاختصارات</summary>
+<p data-en="For voice: in Shortcuts, tap + and name it Yasser Assistant. Add three actions in order: Ask for Input, URL Encode, then Open URLs. In Open URLs paste the address below and add the URL Encoded Text variable right after it.">للصوت: في تطبيق «الاختصارات» اضغط + وسمّيه «مساعد ياسر». ضيف ٣ إجراءات بالترتيب: «طلب إدخال»، «ترميز URL»، «فتح عناوين URL». في الأخير الصق العنوان اللي تحت وحط بعده متغيّر «النص المرمّز».</p>
+<p><input id="shortcut-url" readonly dir="ltr" value="https://yasserantar.github.io/yasser-assistant-web/?q=" aria-label="Shortcut URL"></p>
+<p><button type="button" id="copy-url" data-en="Copy the address">انسخ العنوان</button></p>
+<p data-en="Then say “Hey Siri, Yasser Assistant”, say your request, and it opens here for review.">بعدها قول «يا Siri، مساعد ياسر» وقول طلبك، فيفتح هنا للمراجعة.</p>
 <p data-en="On a compatible device with a supported Apple Intelligence language, a conversation shortcut can use Dictate Text, then Use Model, then Speak Text. Choose an available Arabic voice in Speak Text.">لو جهازك يدعم Apple Intelligence بلغته الحالية، تقدر تعمل اختصار للمحادثة من «إملاء نص» ثم «استخدام النموذج» ثم «نطق النص». اختار صوت عربي متاح في إجراء النطق.</p></details>
 </main>
 </body>
