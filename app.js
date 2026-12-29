@@ -8,23 +8,69 @@ const status=document.querySelector('#status');
 const phone=document.querySelector('#phone');
 const locale=document.querySelector('#locale');
 const voiceStatus=document.querySelector('#voice-status');
+const root=document.documentElement;
+const languageButton=document.querySelector('#language');
+const themeButton=document.querySelector('#theme');
+const translated=[...document.querySelectorAll('[data-en]')].map(element=>({element,ar:element.textContent,en:element.dataset.en}));
+const dynamic=new Map();
+function readPreference(key){
+ try{return localStorage.getItem(key);}catch{return null;}
+}
+function savePreference(key,value){
+ try{localStorage.setItem(key,value);}catch{}
+}
+function message(element,ar,en){
+ if(ar||en)dynamic.set(element,{ar,en});
+ else dynamic.delete(element);
+ element.textContent=root.lang==='en'?en:ar;
+}
+function setTheme(theme){
+ root.dataset.theme=theme;
+ const light=theme==='light';
+ document.querySelector('meta[name="theme-color"]').content=light?'#F2F0EA':'#121214';
+ message(themeButton,light?'غامق':'فاتح',light?'Dark':'Light');
+ themeButton.setAttribute('aria-label',root.lang==='ar'?(light?'التبديل للغامق':'التبديل للفاتح'):(light?'Switch to dark mode':'Switch to light mode'));
+ savePreference('ya-theme-choice',theme);
+}
+function setLanguage(lang){
+ root.lang=lang;
+ root.dir=lang==='ar'?'rtl':'ltr';
+ for(const item of translated)item.element.textContent=item[lang];
+ for(const [element,pair] of dynamic)element.textContent=pair[lang];
+ languageButton.textContent=lang==='ar'?'EN':'عربي';
+ languageButton.lang=lang==='ar'?'en':'ar';
+ languageButton.setAttribute('aria-label',lang==='ar'?'Switch to English':'التبديل للعربية');
+ input.placeholder=lang==='ar'?'افتحلي واتساب':'Open WhatsApp';
+ phone.placeholder=lang==='ar'?'+٢٠ أو +٩٦٦':'+20 or +966';
+ review.setAttribute('aria-label',lang==='ar'?'مراجعة الطلب':'Review request');
+ document.querySelector('.masthead').setAttribute('aria-label',lang==='ar'?'التفضيلات':'Preferences');
+ document.title=lang==='ar'?'مساعد ياسر':'Yasser Assistant';
+ setTheme(root.dataset.theme==='light'?'light':'dark');
+ savePreference('ya-lang',lang);
+}
+root.dataset.theme=readPreference('ya-theme-choice')==='light'?'light':'dark';
+setLanguage(readPreference('ya-lang')==='en'?'en':'ar');
+themeButton.addEventListener('click',()=>setTheme(root.dataset.theme==='light'?'dark':'light'));
+languageButton.addEventListener('click',()=>setLanguage(root.lang==='ar'?'en':'ar'));
 let spoken='قول طلب واحد، أو اختار الاتصال لو معاك رقم.';
 function clearReview(){
  review.hidden=true;
  execute.removeAttribute('href');
- status.textContent='';
+ message(status,'','');
 }
 function prepare(text=input.value){
  clearReview();
  const action=window.YasserCore.parse(text);
  if(!action){
-  status.textContent='الطلب غير مدعوم أو مش واضح. جرّب أمر واحد من الأمثلة.';
-  spoken=status.textContent;
+  spoken='الطلب غير مدعوم أو مش واضح. جرّب أمر واحد من الأمثلة.';
+  message(status,spoken,'That request is unclear or unsupported. Try one of the examples.');
   return;
  }
  destination.textContent=action.label;
  execute.href=action.url;
- execute.textContent=action.kind==='call'?'افتح تطبيق الاتصال':action.kind==='place'?'افتح الخرائط':'افتح الرابط';
+ if(action.kind==='call')message(execute,'افتح تطبيق الاتصال','Open Phone');
+ else if(action.kind==='place')message(execute,'افتح الخرائط','Open Maps');
+ else message(execute,'افتح الرابط','Open link');
  spoken=action.kind==='call'?'الرقم جاهز. راجعه واضغط افتح تطبيق الاتصال.':'جهزت الطلب. راجع التفاصيل واضغط متابعة.';
  review.hidden=false;
  execute.focus();
@@ -38,8 +84,8 @@ document.querySelector('#dial-form').addEventListener('submit',event=>{
 });
 document.querySelector('#cancel').addEventListener('click',()=>{
  clearReview();
- status.textContent='الطلب اتلغى.';
- spoken=status.textContent;
+ spoken='الطلب اتلغى.';
+ message(status,spoken,'Request cancelled.');
  input.focus();
 });
 for(const button of document.querySelectorAll('[data-command]')){
@@ -48,7 +94,7 @@ for(const button of document.querySelectorAll('[data-command]')){
 window.addEventListener('pageshow',clearReview);
 document.querySelector('#speak').addEventListener('click',()=>{
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
-  voiceStatus.textContent='النطق الصوتي مش متاح في المتصفح.';
+  message(voiceStatus,'النطق الصوتي مش متاح في المتصفح.','Speech playback is unavailable in this browser.');
   return;
  }
  speakReply(spoken);
@@ -60,8 +106,9 @@ function speakReply(message){
  const arabic=exact||voices.find(voice=>/^ar(?:-|$)/i.test(voice.lang));
  speech.lang=arabic?.lang||locale.value;
  if(arabic)speech.voice=arabic;
- voiceStatus.textContent=exact?'':arabic?'هستخدم الصوت العربي المتاح على الجهاز.':'النطق يعتمد على الأصوات المتاحة في الجهاز.';
- speech.onerror=()=>{voiceStatus.textContent='تعذر النطق. اتأكد إن فيه صوت عربي متاح في إعدادات الجهاز.';};
+ if(exact)message(voiceStatus,'','');
+ else message(voiceStatus,'النطق يعتمد على الأصوات العربية المتاحة في الجهاز.','Playback depends on the Arabic voices available on this device.');
+ speech.onerror=()=>{message(voiceStatus,'تعذر النطق. اتأكد إن فيه صوت عربي متاح في إعدادات الجهاز.','Could not play speech. Check that an Arabic voice is available in device settings.');};
  window.speechSynthesis.cancel();
  window.speechSynthesis.speak(speech);
 }
@@ -70,7 +117,7 @@ let recognition;
 document.querySelector('#listen').addEventListener('click',()=>{
  if(recognition){recognition.stop();return;}
  if(!Recognition){
-  voiceStatus.textContent='اضغط ميكروفون الكيبورد عشان تملي الأمر.';
+  message(voiceStatus,'اضغط ميكروفون الكيبورد عشان تملي الأمر.','Use your keyboard microphone to dictate.');
   input.focus();
   return;
  }
@@ -81,14 +128,14 @@ document.querySelector('#listen').addEventListener('click',()=>{
   input.value=event.results[0][0].transcript.slice(0,160);
   prepare();
  };
- session.onerror=()=>{voiceStatus.textContent='الإملاء المباشر مش متاح حاليًا. جرّب ميكروفون الكيبورد.';};
+ session.onerror=()=>{message(voiceStatus,'جرّب ميكروفون الكيبورد.','Try your keyboard microphone.');};
  session.onend=()=>{recognition=null;};
  try {
   session.start();
-  voiceStatus.textContent='اتكلم الآن. الإملاء بيستخدم خدمة الصوت في جهازك أو متصفحك.';
+  message(voiceStatus,'اتكلم الآن. الإملاء بيستخدم خدمة الصوت في جهازك أو متصفحك.','Speak now. Dictation uses your device or browser speech service.');
  }catch {
   recognition=null;
-  voiceStatus.textContent='تعذر تشغيل الميكروفون. جرّب ميكروفون الكيبورد.';
+  message(voiceStatus,'تعذر تشغيل الميكروفون. جرّب ميكروفون الكيبورد.','Could not start the microphone. Try keyboard dictation.');
  }
 });
 if('serviceWorker' in navigator){
