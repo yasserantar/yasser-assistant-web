@@ -84,13 +84,14 @@
   function place(text) {
     const query = asciiDigits(text);
     if (!/^[\p{L}\p{M}\d .،,'’&()/-]{2,100}$/u.test(query) || !/\p{L}/u.test(query)) return null;
-    const compound = /(?:^| )(?:ثم|بعدين|بعدها|then|و?(?:افتح(?:لي)?|احذف|امسح|اتصل|كلم|ابعت|ارسل)|(?:and|or) (?:open|call|dial|send|delete|search))(?= |$)/i;
+    const compound = /(?:^| )(?:ثم|بعدين|بعدها|then|و?(?:افتح(?:لي)?|شغل|احذف|امسح|اتصل|كلم|دق|ابعت|ارسل|ابحث)|(?:and|or) (?:open|launch|call|dial|send|delete|search|find|where is))(?= |$)/i;
     if (compound.test(key(query.replace(/[.،,()]/g, " ").replace(/ +/g, " ")))) return null;
     return {kind: "place", label: query, url: `${maps}search/?api=1&query=${encodeURIComponent(query)}`};
   }
 
   function parse(raw) {
     if (typeof raw !== "string" || raw.length > 180 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(raw)) return null;
+    if (/https?:\/\//i.test(raw) && /[?#]/.test(raw)) return null;
     let text = raw.replace(/([ء-غف-ي])[\u064b-\u0652ـ]+/g, "$1").trim().replace(/\s+/g, " ");
     text = text.replace(/[؟?!،,]+$/, "").trim();
     const request = key(text).match(/^(?:(?:لو سمحت|من فضلك|ممكن|ابغى|ابي|عايز|عاوز|please|can you) )+/);
