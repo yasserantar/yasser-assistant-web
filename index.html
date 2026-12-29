@@ -22,6 +22,21 @@
 <input id="command" type="text" maxlength="160" placeholder="افتحلي واتساب" autocomplete="off" enterkeyhint="go">
 <button class="primary" type="submit">راجع الطلب</button>
 </form>
+<section aria-labelledby="voice-title">
+<h2 id="voice-title">صوت المساعد</h2>
+<label for="locale">اللهجة</label>
+<select id="locale"><option value="ar-EG">مصري</option><option value="ar-SA">سعودي</option></select>
+<div class="actions"><button type="button" id="listen">اتكلم</button><button type="button" id="speak">اسمع الرد</button></div>
+<p id="voice-status" role="status"></p>
+</section>
+<details id="dial">
+<summary>📞 الاتصال برقم</summary>
+<form id="dial-form">
+<label for="phone">رقم الهاتف</label>
+<input id="phone" type="tel" inputmode="tel" maxlength="32" placeholder="+٢٠ أو +٩٦٦">
+<button class="primary" type="submit">راجع الرقم</button>
+</form>
+</details>
 <section id="review" aria-label="مراجعة الطلب" hidden>
 <p id="destination" dir="auto"></p>
 <div class="actions"><a class="primary" id="execute" rel="noopener noreferrer">متابعة</a><button type="button" id="cancel">إلغاء</button></div>
@@ -35,7 +50,10 @@
 <p>على الآيفون افتح الصفحة في Safari، واضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية». فعّل «فتح كتطبيق ويب» لو ظهر، واضغط إضافة.</p>
 <p>على أندرويد افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» حسب المتصفح.</p></details>
 <details><summary>إيه المتاح في نسخة الويب؟</summary>
-<p>تفتح روابط التطبيقات والخرائط، وتسلّم الرقم الصريح لتطبيق الاتصال. إدارة جهات الاتصال وقراءة الشاشة والتحكم داخل التطبيقات غير متاحة من الموقع. الإملاء من لوحة المفاتيح حسب إعدادات جهازك.</p></details>
+<p>تفتح روابط التطبيقات والخرائط، وتسلّم الرقم لتطبيق الاتصال بعد التأكيد. إدارة جهات الاتصال والتحكم داخل التطبيقات محتاجين إجراءات يدعمها النظام. لو الميكروفون داخل الموقع مش متاح استخدم ميكروفون الكيبورد.</p></details>
+<details><summary>تشغيل من Siri والاختصارات</summary>
+<p>في تطبيق «الاختصارات» اعمل اختصار باسم «مساعد ياسر»، وضيف إجراء «فتح عناوين URL» وحط رابط الصفحة. بعدها اطلب من Siri تشغيل «مساعد ياسر».</p>
+<p>لو جهازك يدعم Apple Intelligence بلغته الحالية، تقدر تعمل اختصار للمحادثة من «إملاء نص» ثم «استخدام النموذج» ثم «نطق النص». اختار صوت عربي متاح في إجراء النطق.</p></details>
 </main>
 </body>
 </html>

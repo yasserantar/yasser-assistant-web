@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='yasser-web:'+scope+':';
-const version=prefix+'v1';
+const version=prefix+'v2';
 const files=['./','./index.html','./style.css','./app.js','./core.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(path=>new URL(path,scope).href);
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(version).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting()));
