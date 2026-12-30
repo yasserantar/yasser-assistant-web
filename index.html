@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tcy64WYx/E7xLZ0nYZU6c9/36OsSLvW/aiozFtxqlb8='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="description" content="مساعد ياسر لفتح التطبيقات والخرائط وتجهيز الاتصال من الشاشة الرئيسية.">
@@ -9,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;family=Cairo:wght@400;600;800&amp;display=swap">
+
 <link rel="stylesheet" href="./style.css">
 <title>مساعد ياسر</title>
 <script>try{var d=document.documentElement;if(localStorage.getItem("ya-theme-choice")==="light")d.dataset.theme="light";var s=localStorage.getItem("ya-style");if(/^(aurora|up2u|solid)$/.test(s))d.dataset.style=s;}catch(e){}</script>
@@ -26,11 +28,14 @@
 <header class="hero"><div><p data-en="Yasser Assistant">مساعد ياسر</p><h1 data-en="How can I help?">أساعدك في إيه؟</h1></div><button type="button" class="mascot" id="mascot" data-state="idle" aria-label="اتكلم مع المساعد" translate="no"><span class="m-halo"></span><span class="m-body"><img src="./mascot.webp" alt="" width="884" height="1200" draggable="false"><i class="m-lid l"></i><i class="m-lid r"></i><i class="m-mouth"></i></span><span class="m-floor"></span></button></header>
 <form id="command-form">
 <label for="command" data-en="Type a request or use your keyboard microphone">اكتب طلبك أو استخدم ميكروفون الكيبورد</label>
-<input id="command" type="text" maxlength="160" placeholder="افتحلي واتساب" autocomplete="off" enterkeyhint="go">
+<input spellcheck="false" autocorrect="off" id="command" type="text" maxlength="160" placeholder="افتحلي واتساب" autocomplete="off" enterkeyhint="go">
 <button class="primary" type="submit" data-en="Review request">راجع الطلب</button>
 </form>
 <section aria-labelledby="voice-title">
 <h2 id="voice-title" data-en="Voice controls">صوت المساعد</h2>
+<p data-en="Local speech only. If unavailable, type your request. Keyboard dictation has separate privacy settings.">الصوت على الجهاز فقط. لو مش متاح، اكتب طلبك. إملاء الكيبورد له إعدادات خصوصية منفصلة.</p>
+<details><summary data-en="Control the iPhone by voice">التحكم في الآيفون بالصوت</summary>
+<p data-en="Go to Settings → Accessibility → Voice Control. After setup, choose a supported language and review Commands. In English try Show numbers, then Tap 5. This is an Apple feature separate from Ya.">افتح الإعدادات ← تسهيلات الاستخدام ← التحكم بالصوت. بعد الإعداد، اختار لغة متاحة وراجع قائمة الأوامر. بالإنجليزي جرّب Show numbers وبعدها Tap 5 للضغط على العنصر رقم ٥. دي ميزة من آبل مستقلة عن Ya.</p></details>
 <label for="locale" data-en="Arabic dialect">اللهجة</label>
 <select id="locale"><option value="ar-EG" data-en="Egyptian">مصري</option><option value="ar-SA" data-en="Saudi">سعودي</option></select>
 <div class="actions"><button type="button" id="listen" data-en="Speak">اتكلم</button><button type="button" id="speak" data-en="Hear the reply">اسمع الرد</button></div>
@@ -40,7 +45,7 @@
 <summary data-en="Call a number">📞 الاتصال برقم</summary>
 <form id="dial-form">
 <label for="phone" data-en="Phone number">رقم الهاتف</label>
-<input id="phone" type="tel" inputmode="tel" maxlength="32" placeholder="+٢٠ أو +٩٦٦">
+<input autocomplete="off" id="phone" type="tel" inputmode="tel" maxlength="32" placeholder="+٢٠ أو +٩٦٦">
 <button class="primary" type="submit" data-en="Review number">راجع الرقم</button>
 </form>
 </details>
@@ -60,7 +65,7 @@
 <p data-en="Open app links and maps, and pass a phone number to your dialer after confirmation. Contact management and in-app controls require supported system actions. You can use your keyboard microphone if browser dictation is unavailable.">تفتح روابط التطبيقات والخرائط، وتسلّم الرقم لتطبيق الاتصال بعد التأكيد. إدارة جهات الاتصال والتحكم داخل التطبيقات محتاجين إجراءات يدعمها النظام. لو الميكروفون داخل الموقع مش متاح استخدم ميكروفون الكيبورد.</p></details>
 <details id="siri"><summary data-en="Launch from Siri and Shortcuts">تشغيل من Siri والاختصارات</summary>
 <p data-en="For voice: in Shortcuts, tap + and name it Yasser Assistant. Add three actions in order: Ask for Input, URL Encode, then Open URLs. In Open URLs paste the address below and add the URL Encoded Text variable right after it.">للصوت: في تطبيق «الاختصارات» اضغط + وسمّيه «مساعد ياسر». ضيف ٣ إجراءات بالترتيب: «طلب إدخال»، «ترميز URL»، «فتح عناوين URL». في الأخير الصق العنوان اللي تحت وحط بعده متغيّر «النص المرمّز».</p>
-<p><input id="shortcut-url" readonly dir="ltr" value="https://yasserantar.github.io/yasser-assistant-web/?q=" aria-label="Shortcut URL"></p>
+<p><input id="shortcut-url" readonly dir="ltr" value="https://yasserantar.github.io/yasser-assistant-web/#q=" aria-label="Shortcut URL"></p>
 <p><button type="button" id="copy-url" data-en="Copy the address">انسخ العنوان</button></p>
 <p data-en="Then say “Hey Siri, Yasser Assistant”, say your request, and it opens here for review.">بعدها قول «يا Siri، مساعد ياسر» وقول طلبك، فيفتح هنا للمراجعة.</p>
 <p data-en="On a compatible device with a supported Apple Intelligence language, a conversation shortcut can use Dictate Text, then Use Model, then Speak Text. Choose an available Arabic voice in Speak Text.">لو جهازك يدعم Apple Intelligence بلغته الحالية، تقدر تعمل اختصار للمحادثة من «إملاء نص» ثم «استخدام النموذج» ثم «نطق النص». اختار صوت عربي متاح في إجراء النطق.</p></details>

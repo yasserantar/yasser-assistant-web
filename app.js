@@ -149,15 +149,38 @@ for(const button of document.querySelectorAll('[data-command]')){
   prepare();
  });
 }
-window.addEventListener('pageshow',()=>{
+function receiveCommand(){
  clearReview();
- const asked=new URLSearchParams(location.search).get('q');
- if(!asked)return;
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(!params.has('q'))return;
+ const asked=params.get('q');
  history.replaceState(null,'',location.pathname);
- input.value=asked.slice(0,160);
+ abortRecognition();
+ input.value='';
+ if(!asked || asked.length>160 || params.getAll('q').length!==1 || /[\r\n]/.test(asked)){
+  message(status,'طلب غير صالح.','Invalid request.');return;
+ }
+ input.value=asked;
  prepare();
+}
+window.addEventListener('pageshow',()=>{
+ if(location.search){
+  history.replaceState(null,'',location.pathname);
+  clearReview();
+  message(status,'حدّث الاختصار للعنوان الجديد من قسم Siri لحماية نص طلبك.','Update your shortcut address in the Siri section for privacy.');
+  return;
+ }
+ receiveCommand();
 });
-window.addEventListener('pagehide',abortRecognition);
+window.addEventListener('hashchange',receiveCommand);
+function stopVoice(){
+ abortRecognition();
+ currentSpeech=null;
+ window.speechSynthesis?.cancel();
+ mood('idle');
+}
+window.addEventListener('pagehide',stopVoice);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice();});
 locale.addEventListener('change',abortRecognition);
 document.querySelector('#speak').addEventListener('click',()=>{
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
@@ -169,10 +192,11 @@ document.querySelector('#speak').addEventListener('click',()=>{
 function speakReply(text){
  abortRecognition();
  const speech=new SpeechSynthesisUtterance(text);
- const voices=window.speechSynthesis.getVoices();
+ const voices=window.speechSynthesis.getVoices().filter(v=>v.localService===true);
  const exact=voices.find(voice=>voice.lang.toLowerCase()===locale.value.toLowerCase());
  const arabic=exact||voices.find(voice=>/^ar(?:-|$)/i.test(voice.lang));
- speech.lang=arabic?.lang||locale.value;
+ if(!arabic){message(voiceStatus,'مفيش صوت عربي محلي متاح حالياً.','No local Arabic voice available.');return;}
+ speech.lang=arabic.lang;
  if(arabic)speech.voice=arabic;
  if(exact)message(voiceStatus,'','');
  else message(voiceStatus,'النطق يعتمد على الأصوات العربية المتاحة في الجهاز.','Playback depends on the Arabic voices available on this device.');
@@ -190,31 +214,41 @@ function speakReply(text){
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.querySelector('#listen').addEventListener('click',()=>{
  if(recognition){abortRecognition();message(voiceStatus,'تم إيقاف الإملاء.','Dictation stopped.');return;}
- if(!Recognition){
-  message(voiceStatus,'اضغط ميكروفون الكيبورد عشان تملي الأمر.','Use your keyboard microphone to dictate.');
-  input.focus();
-  return;
+ let session;
+ try{
+  session=new Recognition();
+  if(!('processLocally' in session))throw Error();
+  session.processLocally=true;
+  if(session.processLocally!==true)throw Error();
+ }catch{
+  message(voiceStatus,'الإملاء المحلي غير متاح. اكتب الأمر هنا.','On-device dictation unavailable. Type instead.');
+  input.focus();return;
  }
- const session=new Recognition();
+ stopVoice();
  let failed=false;
  recognition=session;
  session.lang=locale.value;
+ const limit=setTimeout(()=>{if(recognition===session)abortRecognition();},20000);
  clearReview();
  mood('listen');
- message(voiceStatus,'اتكلم الآن. الإملاء بيستخدم خدمة الصوت في جهازك أو متصفحك.','Speak now. Dictation uses your device or browser speech service.');
+ message(voiceStatus,'اتكلم الآن. الإملاء محلي لمدة ٢٠ ثانية بحد أقصى.','Speak now. On-device dictation stops after 20 seconds.');
  session.onresult=event=>{
   if(recognition!==session)return;
   message(voiceStatus,'','');
-  input.value=event.results[0][0].transcript.slice(0,160);
+  const transcript=event.results[0][0].transcript;
+  abortRecognition();
+  if(transcript.length>160){message(status,'الطلب طويل.','Request too long.');return;}
+  input.value=transcript;
   prepare();
  };
  session.onerror=()=>{
   if(recognition!==session)return;
   failed=true;
   mood('sorry');
-  message(voiceStatus,'جرّب ميكروفون الكيبورد.','Try your keyboard microphone.');
+  message(voiceStatus,'الإملاء المحلي تعذّر. اكتب الأمر.','Local dictation failed. Type instead.');
  };
  session.onend=()=>{
+  clearTimeout(limit);
   if(recognition!==session)return;
   recognition=null;
   if(!failed){message(voiceStatus,'','');if(mascot.dataset.state==='listen')mood('idle');}
@@ -224,7 +258,7 @@ document.querySelector('#listen').addEventListener('click',()=>{
  }catch {
   recognition=null;
   mood('sorry');
-  message(voiceStatus,'تعذر تشغيل الميكروفون. جرّب ميكروفون الكيبورد.','Could not start the microphone. Try keyboard dictation.');
+  message(voiceStatus,'تعذر تشغيل الميكروفون. الإملاء المحلي تعذّر. اكتب الأمر.','Could not start the microphone. Type instead.');
  }
 });
 const copyButton=document.querySelector('#copy-url');
